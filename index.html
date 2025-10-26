@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECSP Retina App v1.0</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  /* ===========================
+     Base styles (original preserved)
+     =========================== */
+  body {
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    margin: 0;
+    background-color: #fff;
+  }
+
+  .container {
+    width: 64.3%;
+    max-width: 900px;
+    margin: 30px auto;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .header-left img {
+    width: 90px;
+    height: auto;
+    margin-right: 60px;
+  }
+
+  .header-text {
+    line-height: 1.2;
+  }
+
+  .header-text h2 {
+    margin: 0;
+    color: #0073e6;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .header-text p {
+    margin: 6px 0;
+    font-size: 13px;
+  }
+
+  .header-right {
+    text-align: right;
+    font-size: 13px;
+  }
+
+  .header-right label {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 700; /* Our Ref and Date labels bold as requested earlier */
+  }
+
+  .header-right input {
+    display: block;
+    width: 130px;
+    margin-bottom: 12px;
+    padding: 5px 7px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid #ccc;
+    margin: 10px 0 15px 0;
+  }
+
+  .form-section {
+    width: 100%;
+  }
+
+  .form-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .form-group input,
+  .form-group select,
+  textarea {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+  }
+
+  textarea {
+    width: 100%;
+    height: 70px;
+  }
+
+  small {
+    font-size: 12px;
+    color: #444;
+  }
+
+  b {
+    color: #000;
+  }
+
+  /* LOWER SECTION */
+  .lower-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 90%;
+    max-width: 1100px;
+    margin: 25px auto 0 auto;
+    gap: 10px;
+  }
+
+  /* Patient Data Preview */
+  .patient-preview {
+    width: 220px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fff;
+    padding: 10px 12px;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    height: 4in;
+    margin-left: 120px;
+    overflow: auto;
+  }
+
+  .patient-preview h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #000;
+    text-align: center;
+    margin: 0;
+  }
+
+  /* The preview content uses 3x line spacing only (no font-size change) */
+  #patientPreviewContent {
+    text-align: left;
+    font-size: 13px;
+    line-height: 2; /* 2x spacing requested */
+    padding-top: 6px;
+  }
+
+  /* Eye Image Section (responsive-friendly defaults) */
+  .eye-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* stacked on screen order: right above left */
+    align-items: flex-end;
+    margin-right: 122px;
+    margin-top: -40px;
+  }
+
+  .eye-block {
+    margin-bottom: 10px;
+    /* responsive: width fills available space but will not exceed 6in on large screens */
+    width: 100%;
+    max-width: 6in;
+  }
+
+  .eye-block h3 {
+    font-size: 14px;
+    font-weight: bold;
+    color: #000;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  /* upload-box is responsive on screen (scales), but in print it becomes exact 6in x 4in */
+  .upload-box {
+    width: 100%;
+    max-width: 6in; /* prevents it from growing beyond 6 inches on wide screens */
+    /* keep aspect ratio (6:4 -> 3:2) for responsive scaling on devices */
+    aspect-ratio: 3 / 2;
+    border: 1.5px solid black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f9f9f9;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .upload-box input[type="file"] {
+    display: none;
+  }
+
+  .upload-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .upload-hint {
+    position: absolute;
+    font-size: 13px;
+    color: #555;
+  }
+
+  /* Buttons under images */
+  .image-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .button,
+  .button-primary {
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+  }
+
+  .button-primary {
+    background-color: #007bff;
+    color: white;
+    border: none;
+  }
+
+  .button i, .button-primary i {
+    font-size: 14px;
+  }
+
+  .button:hover,
+  .button-primary:hover {
+    opacity: 0.9;
+  }
+
+  /* Lower action buttons */
+  .action-buttons {
+    text-align: center;
+    margin: 40px 0 120px 0; /* leave space for fixed footer */
+  }
+
+  .action-buttons button {
+    padding: 8px 18px;
+    margin: 5px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+  }
+
+  .action-buttons .primary {
+    background-color: #007bff;
+    color: white;
+    border: none;
+  }
+
+  /* MEDICAL DIRECTOR FOOTER */
+  .md-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 38px; /* lifted slightly above copyright footer */
+    z-index: 1001;
+    display: block;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 13px;
+    text-align: center;
+    color: #001f3f;
+    padding: 8px 10px;
+    border-top: 1px solid #a2c4f5;
+    background: rgba(234, 244, 255, 0.92); /* soft translucent blue-white */
+    backdrop-filter: blur(4px); /* smooth glassy look */
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+    border-radius: 4px 4px 0 0;
+  }
+
+  .md-footer b {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .md-footer small {
+    display: block;
+    font-size: 11.5px;
+    color: #5a6b7d;
+    margin-top: 3px;
+  }
+
+  /* COPYRIGHT FOOTER */
+  footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(to right, #d6e9f9, #ffffff);
+    border-top: 1px solid #cdd9eb;
+    text-align: center;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #2b3e50;
+    padding: 6px 0;
+    height: auto;
+    z-index: 1000;
+  }
+
+  /* small red asterisk in placeholders can't be styled selectively, but we add a visual required indicator near inputs without changing layout */
+  .req-indicator {
+    color: #c00;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+
+  /* ===========================
+     PRINT STYLES (A4 portrait)
+     - Force A4, ensure 6x4in boxes in print
+     - Hide interactive UI that should not print
+     - Keep Medical Director footer visible, hide copyright
+     - Reduce font sizes so everything fits one page
+     =========================== */
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      -webkit-print-color-adjust: exact;
+      color-adjust: exact;
+      background: white;
+    }
+
+    /* make "app chrome" not appear */
+    .action-buttons,
+    .button, .button-primary,
+    input, select, textarea,
+    .image-buttons, .action-buttons button {
+      display: none !important;
+    }
+
+    /* container expands to use printable width */
+    .container, .lower-section {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    /* Header compacted slightly for print */
+    .header-left img { width: 120px; height: auto; margin-right: 20px; }
+    .header-text h2 { font-size: 16px; }
+    .header-text p, .header-right, .form-group input, textarea { font-size: 11px; }
+
+    /* patient preview flows in-line above/beside header depending on space.
+       Keep its content; shrink height if needed so images + text fit on one page. */
+    .patient-preview {
+      width: 100%;
+      max-width: none;
+      margin: 8px 0;
+      height: auto;
+      border: none;
+      box-shadow: none;
+      padding: 4px 0;
+    }
+    #patientPreviewContent { line-height: 1.4; font-size: 11px; }
+
+    /* Eye section - stack and ensure exact 6in x 4in image boxes in print */
+    .eye-section {
+      margin-right: 0;
+      margin-top: 6px;
+      align-items: center;
+      gap: 10px;
+    }
+    .eye-block {
+      width: 100%;
+      max-width: none;
+      margin-bottom: 6px;
+      page-break-inside: avoid;
+    }
+    .upload-box {
+      width: 6in !important;
+      height: 4in !important;
+      aspect-ratio: auto !important;
+      border: 1.5px solid black;
+      page-break-inside: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Ensure MD footer is part of printed flow (not fixed) */
+    .md-footer {
+      position: static !important;
+      border: none !important;
+      margin-top: 8px;
+      background: none !important;
+      box-shadow: none !important;
+      font-size: 12px !important;
+      padding: 4px 0 !important;
+    }
+
+    /* Hide screen-only copyright footer */
+    footer {
+      display: none !important;
+    }
+
+    /* Prevent breaks inside images */
+    img { page-break-inside: avoid; -webkit-print-color-adjust: exact; }
+
+    /* Avoid header/footer duplication across pages where possible */
+    .eye-block, .upload-box, .md-footer { break-inside: avoid; -webkit-column-break-inside: avoid; }
+
+    /* A little breathing room so content fits on a single A4 page */
+    body { font-size: 11px; }
+  }
+
+  /* ===========================
+     MOBILE / SMALL SCREEN TWEAKS
+     - collapse layout to single column, make everything accessible
+     - retina boxes scale proportionally (aspect ratio preserved)
+     =========================== */
+  @media (max-width: 900px) {
+    .container { width: 90%; max-width: 640px; margin: 18px auto; }
+    .lower-section { width: 95%; gap: 8px; }
+    .patient-preview { margin-left: 0; height: auto; width: 100%; max-width: none; order: 2; }
+    .eye-section { margin-right: 0; align-items: center; order: 1; margin-top: 0; }
+    .header-left img { width: 110px; margin-right: 12px; }
+  }
+
+  @media (max-width: 600px) {
+    .container { width: 95%; margin: 12px auto; }
+    .header { flex-direction: column; gap: 8px; align-items: flex-start; }
+    .header-right { text-align: left; }
+    .form-group { flex-direction: column; }
+    .lower-section { flex-direction: column; align-items: stretch; margin: 12px auto 0 auto; width: 100%; }
+    .patient-preview { order: 2; margin-left: 0; height: auto; padding: 8px; }
+    .eye-section { order: 1; margin-left: 0; margin-top: 0; align-items: center; }
+    .eye-block { width: 100%; max-width: none; }
+    .upload-box { max-width: 100%; width: 100%; aspect-ratio: 3/2; }
+    .image-buttons { gap: 8px; justify-content: space-between; }
+    .action-buttons { margin: 18px 0 60px 0; }
+    .action-buttons button { font-size: 13px; padding: 8px 12px; }
+    footer { font-size: 12px; padding: 8px 0; }
+  }
+
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-left">
+      <img src="assets/shalom_logo.png" alt="SECSP Logo" style="width: 230px; height: 100px;">
+      <div class="header-text">
+        <h2>SHALOM EYE CARE SPECIALISTS HOSPITAL</h2>
+        <p>#150 Aba/Owerri Road, Aba, Abia State</p>
+        <p>E-mail:
+          <a href="mailto:shalomeye_specialistshops@yahoo.com">shalomeye_specialistshops@yahoo.com</a>
+        </p>
+        <p>RETINA/FUNDUS PHOTOGRAPH INVESTIGATION PAPER</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <label>Our Ref:</label>
+      <input type="text" id="ourRef">
+      <label>Date:</label>
+      <input type="date" id="currentDate">
+    </div>
+  </div>
+  <hr>
+  <div class="form-section">
+    <div class="form-group">
+      <input type="text" id="patientName" placeholder="Patient name *" aria-label="Patient name">
+      <input type="text" id="patientAge" placeholder="Age / DOB *" aria-label="Age / DOB">
+      <select id="patientSex" aria-label="Sex">
+        <option value="">Sex *</option>
+        <option>Male</option>
+        <option>Female</option>
+      </select>
+      <input type="text" id="patientPhone" placeholder="Phone number" aria-label="Phone number">
+    </div>
+    <div class="form-group">
+      <input type="text" id="patientAddress" placeholder="Address">
+      <input type="text" id="patientOccupation" placeholder="Occupation">
+    </div>
+    <div class="form-group">
+      <textarea id="patientDiagnosis" placeholder="Case History / Diagnosis"></textarea>
+    </div>
+    <small>Tip: Fill the fields above and press <b>Fill preview</b> to populate the printable report on the right.</small>
+  </div>
+</div>
+
+<div class="lower-section">
+  <div class="patient-preview">
+    <h3>Patient Data Preview</h3>
+    <div id="patientPreviewContent"></div>
+  </div>
+
+  <div class="eye-section">
+    <!-- RIGHT EYE (kept first so it prints above left) -->
+    <div class="eye-block">
+      <h3>RIGHT EYE (6 by 4 inches)</h3>
+      <label class="upload-box" id="rightEyeBox">
+        <input type="file" accept="image/*" id="rightEyeInput">
+        <span class="upload-hint">Click to upload Right Eye image</span>
+        <img id="rightEyePreview" style="display:none;">
+      </label>
+      <div class="image-buttons">
+        <button class="button-primary" id="chooseRightBtn"><i class="fa-solid fa-eye"></i> Choose Right</button>
+        <button class="button" id="clearRightBtn"><i class="fa-solid fa-ban"></i> Clear</button>
+      </div>
+    </div>
+
+    <!-- LEFT EYE -->
+    <div class="eye-block">
+      <h3>LEFT EYE (6 by 4 inches)</h3>
+      <label class="upload-box" id="leftEyeBox">
+        <input type="file" accept="image/*" id="leftEyeInput">
+        <span class="upload-hint">Click to upload Left Eye image</span>
+        <img id="leftEyePreview" style="display:none;">
+      </label>
+      <div class="image-buttons">
+        <button class="button-primary" id="chooseLeftBtn"><i class="fa-solid fa-eye"></i> Choose Left</button>
+        <button class="button" id="clearLeftBtn"><i class="fa-solid fa-ban"></i> Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="action-buttons">
+  <button class="primary" id="fillPreviewBtn"><i class="fa-solid fa-user-check"></i> Fill preview</button>
+  <button id="printBtn"><i class="fa-solid fa-print"></i> Print (Browser Preview)</button>
+  <button class="primary" id="pdfPreviewBtn"><i class="fa-solid fa-file-pdf"></i> Generate PDF Preview</button>
+  <button id="downloadPdfBtn"><i class="fa-solid fa-download"></i> Download PDF</button>
+  <button id="saveBtn"><i class="fa-solid fa-save"></i> Save locally</button>
+  <button id="loadBtn"><i class="fa-solid fa-folder-open"></i> Load saved</button>
+</div>
+
+<!-- MEDICAL DIRECTOR FOOTER -->
+<div class="md-footer">
+  <b>MEDICAL DIRECTOR: D.R. BENJAMIN UCHENNA ADUKWU, MBBS (Jos), FMCoph — CONSULTANT OPHTHALMOLOGIST / OPHTHALMIC SURGEON</b>
+  <small>Thank you for visiting Shalom Eye Care Specialist Hospital — Caring for your vision with excellence.</small>
+</div>
+
+<!-- COPYRIGHT FOOTER -->
+<footer>
+  © 2025 Shalom Eye Care Specialists Hospital — SECSP Retina App v1.0 | All Rights Reserved
+</footer>
+
+<!-- jsPDF CDN (for PDF preview and download) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  // Unique internal reference tag (master build)
+  // SECSP-RF-CORE-V1.0-LOCKED
+  // NOTE: I intentionally preserved your original JS below and only added a couple of tiny helpers at the end.
+
+  // ----------------------------
+  // Utility: double beep
+  // ----------------------------
+  function doubleBeep() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      // small volume and short tones
+      for (let i = 0; i < 2; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 800 - i * 150;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const start = ctx.currentTime + i * 0.18;
+        osc.start(start);
+        osc.stop(start + 0.12);
+      }
+    } catch (e) {
+      // ignore audio errors silently
+      console.debug('Audio beep failed:', e);
+    }
+  }
+
+  // small helper to show an alert-like message (keeps native alert to be explicit)
+  function showError(msg) {
+    try {
+      doubleBeep();
+    } finally {
+      alert(msg);
+    }
+  }
+
+  // Format date to DD/MM/YYYY for display in preview & saved text
+  function formatDateForDisplay(isoValue) {
+    if (!isoValue) return '';
+    // if isoValue is already in YYYY-MM-DD (from input.value), convert
+    const parts = isoValue.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    // fallback: try Date parse
+    const d = new Date(isoValue);
+    if (isNaN(d)) return isoValue;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yy = d.getFullYear();
+    return `${dd}/${mm}/${yy}`;
+  }
+
+  // Set current date (keep native date input, still set to today)
+  const currentDateEl = document.getElementById("currentDate");
+  if (currentDateEl) currentDateEl.valueAsDate = new Date();
+
+  // ----------------------------
+  // Phone validation
+  // ----------------------------
+  (function setupPhoneValidation() {
+    const phoneInput = document.getElementById('patientPhone');
+    if (!phoneInput) return;
+    phoneInput.addEventListener('input', function () {
+      const allowedRegex = /^[0-9+\(\)\.\/\\]*$/;
+      if (!allowedRegex.test(this.value)) {
+        doubleBeep();
+        alert('❌ Invalid character entered. Allowed characters: digits and + ( ) . / \\');
+        this.value = this.value.replace(/[^0-9+\(\)\.\/\\]/g, '');
+      }
+    });
+
+    phoneInput.addEventListener('paste', function (e) {
+      const paste = (e.clipboardData || window.clipboardData).getData('text');
+      if (!/^[0-9+\(\)\.\/\\]*$/.test(paste)) {
+        e.preventDefault();
+        doubleBeep();
+        alert('❌ Pasted content contains invalid characters. Allowed: digits and + ( ) . / \\');
+      }
+    });
+  })();
+
+  // ----------------------------
+  // Image preview: read file as DataURL so it can be saved & embedded into PDF
+  // ----------------------------
+  function readFileToDataURL(inputEl, previewImgEl, hintSelector) {
+    const file = inputEl.files && inputEl.files[0];
+    const preview = previewImgEl;
+    const hint = document.querySelector(hintSelector);
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (evt) {
+      preview.src = evt.target.result; // data URL
+      preview.style.display = 'block';
+      if (hint) hint.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Wire up choose buttons to file inputs
+  document.getElementById('chooseRightBtn').addEventListener('click', () => {
+    document.getElementById('rightEyeInput').click();
+  });
+  document.getElementById('chooseLeftBtn').addEventListener('click', () => {
+    document.getElementById('leftEyeInput').click();
+  });
+
+  // File input change -> read to data URL and preview
+  document.getElementById('rightEyeInput').addEventListener('change', function () {
+    readFileToDataURL(this, document.getElementById('rightEyePreview'), '#rightEyeBox .upload-hint');
+  });
+  document.getElementById('leftEyeInput').addEventListener('change', function () {
+    readFileToDataURL(this, document.getElementById('leftEyePreview'), '#leftEyeBox .upload-hint');
+  });
+
+  // Clear buttons
+  document.getElementById('clearRightBtn').addEventListener('click', () => {
+    document.getElementById('rightEyeInput').value = '';
+    const img = document.getElementById('rightEyePreview');
+    img.src = '';
+    img.style.display = 'none';
+    const hint = document.querySelector('#rightEyeBox .upload-hint');
+    if (hint) hint.style.display = 'block';
+  });
+  document.getElementById('clearLeftBtn').addEventListener('click', () => {
+    document.getElementById('leftEyeInput').value = '';
+    const img = document.getElementById('leftEyePreview');
+    img.src = '';
+    img.style.display = 'none';
+    const hint = document.querySelector('#leftEyeBox .upload-hint');
+    if (hint) hint.style.display = 'block';
+  });
+
+  // ----------------------------
+  // Fill Preview (with required field validation)
+  // ----------------------------
+  document.getElementById('fillPreviewBtn').addEventListener('click', function () {
+    const name = (document.getElementById('patientName') || {}).value || '';
+    const age = (document.getElementById('patientAge') || {}).value || '';
+    const sex = (document.getElementById('patientSex') || {}).value || '';
+
+    // Check required fields
+    if (!name.trim() || !age.trim() || !sex.trim()) {
+      doubleBeep();
+      alert('⚠️ Required fields missing. Please supply: Patient Name, Age/DOB, and Sex.');
+      return;
+    }
+
+    const ourRef = (document.getElementById('ourRef')||{}).value || '';
+    const dateVal = (document.getElementById('currentDate')||{}).value || '';
+    const formattedDate = formatDateForDisplay(dateVal);
+
+    const phone = (document.getElementById('patientPhone')||{}).value || '';
+    const address = (document.getElementById('patientAddress')||{}).value || '';
+    const occupation = (document.getElementById('patientOccupation')||{}).value || '';
+    const diagnosis = (document.getElementById('patientDiagnosis')||{}).value || '';
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"'`=\/]/g, function (s) {
+        return ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+          '/': '&#47;',
+          '`': '&#96;',
+          '=': '&#61;'
+        })[s];
+      });
+    }
+
+    const previewHtml =
+      '<div>' +
+        '<strong>Our Ref:</strong> ' + escapeHtml(ourRef) + '<br>' +
+        '<strong>Date:</strong> ' + escapeHtml(formattedDate) + '<br>' +
+        '<strong>Name:</strong> ' + escapeHtml(name) + '<br>' +
+        '<strong>Age/DOB:</strong> ' + escapeHtml(age) + '<br>' +
+        '<strong>Sex:</strong> ' + escapeHtml(sex) + '<br>' +
+        '<strong>Phone:</strong> ' + escapeHtml(phone) + '<br>' +
+        '<strong>Address:</strong> ' + escapeHtml(address) + '<br>' +
+        '<strong>Occupation:</strong> ' + escapeHtml(occupation) + '<br>' +
+        '<strong>Diagnosis:</strong> ' + escapeHtml(diagnosis) +
+      '</div>';
+
+    document.getElementById('patientPreviewContent').innerHTML = previewHtml;
+  });
+
+  // ----------------------------
+  // Print button
+  // ----------------------------
+  document.getElementById('printBtn').addEventListener('click', () => {
+    // small helper to hint to browsers to use print CSS (no async work)
+    window.print();
+  });
+
+  // ----------------------------
+  // PDF Preview (open in new window) & Download PDF
+  // Uses jsPDF
+  // ----------------------------
+  async function buildPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+
+    const margin = 40;
+    let y = 40;
+
+    // Header
+    doc.setFontSize(14);
+    doc.text('Shalom Eye Care Specialists Hospital — Retina Investigation Report', margin, y);
+    y += 24;
+
+    doc.setFontSize(11);
+    // Patient fields
+    const fields = [
+      ['Our Ref', (document.getElementById('ourRef')||{}).value || ''],
+      ['Date', formatDateForDisplay((document.getElementById('currentDate')||{}).value || '')],
+      ['Name', (document.getElementById('patientName')||{}).value || ''],
+      ['Age/DOB', (document.getElementById('patientAge')||{}).value || ''],
+      ['Sex', (document.getElementById('patientSex')||{}).value || ''],
+      ['Phone', (document.getElementById('patientPhone')||{}).value || ''],
+      ['Address', (document.getElementById('patientAddress')||{}).value || ''],
+      ['Occupation', (document.getElementById('patientOccupation')||{}).value || ''],
+      ['Diagnosis', (document.getElementById('patientDiagnosis')||{}).value || '']
+    ];
+
+    fields.forEach(([label, value]) => {
+      doc.text(`${label}: ${String(value)}`, margin, y);
+      y += 16;
+    });
+
+    y += 10;
+
+    // If images present, add them
+    const rightImg = document.getElementById('rightEyePreview').src || null;
+    const leftImg = document.getElementById('leftEyePreview').src || null;
+
+    const maxImageWidth = 240; // pt
+    const maxImageHeight = 160;
+
+    // helper to add image if valid dataURL
+    function addImageIfPresent(dataUrl, x, yPos) {
+      if (!dataUrl) return 0;
+      if (typeof dataUrl !== 'string') return 0;
+      if (dataUrl.indexOf('data:') !== 0) return 0;
+      try {
+        // try JPEG then PNG
+        doc.addImage(dataUrl, 'JPEG', x, yPos, maxImageWidth, maxImageHeight);
+        return maxImageHeight + 10;
+      } catch (e) {
+        try {
+          doc.addImage(dataUrl, 'PNG', x, yPos, maxImageWidth, maxImageHeight);
+          return maxImageHeight + 10;
+        } catch (err) {
+          console.warn('Failed to add image to PDF:', err);
+          return 0;
+        }
+      }
+    }
+
+    let imgY = y;
+    if (rightImg) addImageIfPresent(rightImg, margin, imgY);
+    if (leftImg) addImageIfPresent(leftImg, margin + maxImageWidth + 20, imgY);
+
+    return doc;
+  }
+
+  document.getElementById('pdfPreviewBtn').addEventListener('click', async () => {
+    try {
+      const doc = await buildPDF();
+      doc.output('dataurlnewwindow');
+    } catch (e) {
+      console.error(e);
+      alert('Could not generate PDF preview. See console for details.');
+    }
+  });
+
+  document.getElementById('downloadPdfBtn').addEventListener('click', async () => {
+    try {
+      const doc = await buildPDF();
+      const filename = 'SECSP_Retina_Report.pdf';
+      doc.save(filename);
+    } catch (e) {
+      console.error(e);
+      alert('Could not download PDF. See console for details.');
+    }
+  });
+
+  // ----------------------------
+  // Save locally & Load saved (localStorage)
+  // Save images as data URLs (already set by readFileToDataURL)
+  // ----------------------------
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    try {
+      const data = {
+        ourRef: (document.getElementById('ourRef')||{}).value || '',
+        currentDate: (document.getElementById('currentDate')||{}).value || '',
+        patientName: (document.getElementById('patientName')||{}).value || '',
+        patientAge: (document.getElementById('patientAge')||{}).value || '',
+        patientSex: (document.getElementById('patientSex')||{}).value || '',
+        patientPhone: (document.getElementById('patientPhone')||{}).value || '',
+        patientAddress: (document.getElementById('patientAddress')||{}).value || '',
+        patientOccupation: (document.getElementById('patientOccupation')||{}).value || '',
+        patientDiagnosis: (document.getElementById('patientDiagnosis')||{}).value || '',
+        rightEyeSrc: (document.getElementById('rightEyePreview')||{}).src || '',
+        leftEyeSrc: (document.getElementById('leftEyePreview')||{}).src || ''
+      };
+      localStorage.setItem('secsp_retina_master', JSON.stringify(data));
+      alert('✅ Data saved locally.');
+    } catch (e) {
+      console.error(e);
+      alert('Failed to save locally.');
+    }
+  });
+
+  document.getElementById('loadBtn').addEventListener('click', () => {
+    try {
+      const raw = localStorage.getItem('secsp_retina_master');
+      if (!raw) {
+        alert('No saved data found locally.');
+        return;
+      }
+      const data = JSON.parse(raw);
+      (document.getElementById('ourRef')||{}).value = data.ourRef || '';
+      (document.getElementById('currentDate')||{}).value = data.currentDate || '';
+      (document.getElementById('patientName')||{}).value = data.patientName || '';
+      (document.getElementById('patientAge')||{}).value = data.patientAge || '';
+      (document.getElementById('patientSex')||{}).value = data.patientSex || '';
+      (document.getElementById('patientPhone')||{}).value = data.patientPhone || '';
+      (document.getElementById('patientAddress')||{}).value = data.patientAddress || '';
+      (document.getElementById('patientOccupation')||{}).value = data.patientOccupation || '';
+      (document.getElementById('patientDiagnosis')||{}).value = data.patientDiagnosis || '';
+
+      // restore images (data URLs)
+      if (data.rightEyeSrc) {
+        const imgR = document.getElementById('rightEyePreview');
+        imgR.src = data.rightEyeSrc;
+        imgR.style.display = 'block';
+        const hintR = document.querySelector('#rightEyeBox .upload-hint');
+        if (hintR) hintR.style.display = 'none';
+      } else {
+        const imgR = document.getElementById('rightEyePreview');
+        imgR.src = '';
+        imgR.style.display = 'none';
+        const hintR = document.querySelector('#rightEyeBox .upload-hint');
+        if (hintR) hintR.style.display = 'block';
+      }
+      if (data.leftEyeSrc) {
+        const imgL = document.getElementById('leftEyePreview');
+        imgL.src = data.leftEyeSrc;
+        imgL.style.display = 'block';
+        const hintL = document.querySelector('#leftEyeBox .upload-hint');
+        if (hintL) hintL.style.display = 'none';
+      } else {
+        const imgL = document.getElementById('leftEyePreview');
+        imgL.src = '';
+        imgL.style.display = 'none';
+        const hintL = document.querySelector('#leftEyeBox .upload-hint');
+        if (hintL) hintL.style.display = 'block';
+      }
+
+      alert('✅ Saved data loaded.');
+    } catch (e) {
+      console.error(e);
+      alert('Failed to load saved data.');
+    }
+  });
+
+  // ----------------------------
+  // Extra small helper:
+  // When print is requested using keyboard or browser menu, some browsers may not respect A4 hint.
+  // This helper gently suggests A4 via CSS only (no blocking). No intrusive behavior.
+  // ----------------------------
+  (function addBeforePrintHint() {
+    if (!window.matchMedia) return;
+    // optional: you could alert users on print, but we keep it silent to avoid annoying them.
+    // This function kept for future extension if you want to surface a print-check modal.
+  })();
+
+  // End of script
+</script>
+
+</body>
+</html>
